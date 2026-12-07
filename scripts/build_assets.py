@@ -185,6 +185,8 @@ def dimension(t, x0, x1, y, tick=14):
 
 
 STUDY_CSS = """
+.study-owl{transform-box:fill-box;transform-origin:50% 94%;animation:study-look 4.6s ease-in-out .25s 1 both}
+@keyframes study-look{0%,100%{transform:rotate(0)}42%,57%{transform:rotate(-3deg) translateX(1px)}}
 .study-scan{opacity:0;animation:study-scan 4.6s cubic-bezier(.25,.45,.6,.9) .25s 1 both}
 @keyframes study-scan{
   0%{transform:translateY(0);opacity:0}
@@ -192,7 +194,7 @@ STUDY_CSS = """
   78%{opacity:.58}
   100%{transform:translateY(186px);opacity:0}
 }
-@media(prefers-reduced-motion:reduce){.study-scan{animation:none!important;opacity:0}}
+@media(prefers-reduced-motion:reduce){.study-owl,.study-scan{animation:none!important}.study-scan{opacity:0}}
 """
 
 
@@ -220,7 +222,7 @@ def study(t, cx, cy, r=108, side=170):
   <path d="M{cx} {cy-r-8}v{2*r+16} M{cx-r-8} {cy}h{2*r+16}" stroke="{c2}"/>
   <path d="M{sq_x-9} {sq_y}h7 m-3 -3v6 M{sq_x+side+2} {sq_y}h7 m-3 -3v6 M{sq_x-9} {sq_y+side}h7 m-3 -3v6 M{sq_x+side+2} {sq_y+side}h7 m-3 -3v6" stroke="{c}"/>
 </g>
-<image xmlns:xlink="http://www.w3.org/1999/xlink" x="{cx-93}" y="{cy-100}" width="186" height="200" preserveAspectRatio="xMidYMid meet" style="{tone}" xlink:href="data:image/png;base64,{art}"/>
+<image class="study-owl" xmlns:xlink="http://www.w3.org/1999/xlink" x="{cx-93}" y="{cy-100}" width="186" height="200" preserveAspectRatio="xMidYMid meet" style="{tone}" xlink:href="data:image/png;base64,{art}"/>
 <g clip-path="url(#study-circle)">
   <g class="study-scan" opacity="0">
     <rect x="{cx-r}" y="{cy-r+1}" width="{2*r}" height="20" fill="url(#scan-wash)"/>
