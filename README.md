@@ -1,7 +1,7 @@
 <!-- Vincinian profile: blue-pencil owl study; GitHub native links and responsive SVGs. -->
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dummJo/dummJo/99738e94fa3cff82ee0d57e0162aad7ebf0a2427/assets/banner-dark.svg">
-  <img src="https://raw.githubusercontent.com/dummJo/dummJo/99738e94fa3cff82ee0d57e0162aad7ebf0a2427/assets/banner-light.svg" width="100%" alt="Adam Muhammad. Vincinian Engineering. Built wide. Runs deep. A realistic pencil sketch of a barn owl within a drafting grid.">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dummJo/dummJo/6524b864c8e3aaf484eb2782953c680c83fe3e6f/assets/banner-dark.svg">
+  <img src="https://raw.githubusercontent.com/dummJo/dummJo/6524b864c8e3aaf484eb2782953c680c83fe3e6f/assets/banner-light.svg" width="100%" alt="Adam Muhammad. Vincinian Engineering. Built wide. Runs deep. A realistic pencil sketch of a barn owl that briefly opens its wings.">
 </picture>
 
 I work across electrical and automation engineering, technical presales, and project delivery. I turn site findings into a scope people can build and a commissioning plan that shows what actually works.
