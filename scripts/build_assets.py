@@ -184,18 +184,50 @@ def dimension(t, x0, x1, y, tick=14):
             f'<line x1="{x1 - d}" y1="{y + d}" x2="{x1 + d}" y2="{y - d}"/></g>')
 
 
-def study(t, cx, cy, r=104, side=168, k=1.72):
-    """Set the barn owl into the circle and square of the notebook grid."""
-    c = rgba(t["ink"], 0.55)
-    c2 = rgba(t["ink"], t["rule2_a"])
-    sq_x, sq_y = cx - side / 2, cy + r - side
-    return (f'<g fill="none" stroke-width="1">'
-            f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="{c}"/>'
-            f'<rect x="{sq_x}" y="{sq_y}" width="{side}" height="{side}" stroke="{c}"/>'
-            f'<line x1="{cx}" y1="{cy - r - 8}" x2="{cx}" y2="{cy + r + 8}" stroke="{c2}"/>'
-            f'<line x1="{cx - r - 8}" y1="{cy}" x2="{cx + r + 8}" y2="{cy}" stroke="{c2}"/></g>'
-            f'<g transform="translate({cx - 60 * k:.1f},{cy - 60 * k:.1f}) scale({k})">'
-            f'{owl(t, sw=1.35, detailed=True)}</g>')
+STUDY_CSS = """
+.study-scan{opacity:0;animation:study-scan 4.6s cubic-bezier(.25,.45,.6,.9) .25s 1 both}
+@keyframes study-scan{
+  0%{transform:translateY(0);opacity:0}
+  18%{opacity:.72}
+  78%{opacity:.58}
+  100%{transform:translateY(186px);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){.study-scan{animation:none!important;opacity:0}}
+"""
+
+
+def study(t, cx, cy, r=108, side=170):
+    """Render the ink study from its source asset; preserve the static image."""
+    art = base64.b64encode((ASSETS / "owl-study.png").read_bytes()).decode()
+    c = rgba(t["ink"], .43)
+    c2 = rgba(t["ink"], .24)
+    sq_x, sq_y = cx - side / 2, cy - side / 2
+    tone = "filter:url(#night-ink);mix-blend-mode:screen" if t["paper"] == SHEETS["dark"]["paper"] else "mix-blend-mode:multiply"
+    scan_ink = "#91d2f6" if t["paper"] == SHEETS["dark"]["paper"] else "#356eaa"
+    return f'''<defs>
+  <clipPath id="study-circle"><circle cx="{cx}" cy="{cy}" r="{r}"/></clipPath>
+  <filter id="night-ink" color-interpolation-filters="sRGB">
+    <feColorMatrix type="matrix" values="-.82 0 0 0 .82  -.85 0 0 0 .88  -.87 0 0 0 .97  0 0 0 1 0"/>
+  </filter>
+  <linearGradient id="scan-wash" x2="0" y2="1">
+    <stop offset="0" stop-color="{scan_ink}" stop-opacity="0"/>
+    <stop offset="1" stop-color="{scan_ink}" stop-opacity=".25"/>
+  </linearGradient>
+</defs>
+<g fill="none" stroke-width="1">
+  <circle cx="{cx}" cy="{cy}" r="{r}" stroke="{c}"/>
+  <rect x="{sq_x}" y="{sq_y}" width="{side}" height="{side}" stroke="{c}"/>
+  <path d="M{cx} {cy-r-8}v{2*r+16} M{cx-r-8} {cy}h{2*r+16}" stroke="{c2}"/>
+  <path d="M{sq_x-9} {sq_y}h7 m-3 -3v6 M{sq_x+side+2} {sq_y}h7 m-3 -3v6 M{sq_x-9} {sq_y+side}h7 m-3 -3v6 M{sq_x+side+2} {sq_y+side}h7 m-3 -3v6" stroke="{c}"/>
+</g>
+<image xmlns:xlink="http://www.w3.org/1999/xlink" x="{cx-93}" y="{cy-100}" width="186" height="200" preserveAspectRatio="xMidYMid meet" style="{tone}" xlink:href="data:image/png;base64,{art}"/>
+<g clip-path="url(#study-circle)">
+  <g class="study-scan" opacity="0">
+    <rect x="{cx-r}" y="{cy-r+1}" width="{2*r}" height="20" fill="url(#scan-wash)"/>
+    <path d="M{cx-r} {cy-r+21}h{2*r}" stroke="{scan_ink}" stroke-width="1.1"/>
+    <circle cx="{cx}" cy="{cy-r+21}" r="2.5" fill="{scan_ink}"/>
+  </g>
+</g>'''
 
 
 # ---------------------------------------------------------------- assets
@@ -216,9 +248,9 @@ def banner(t, F):
 <text x="44" y="195" font-family='{fam_disp}' font-weight="600" font-size="42" fill="{t["ink2"]}">{tag}</text>
 {dimension(t, 47, 480, 238)}
 <text x="44" y="280" font-family='{fam_mono}' font-weight="500" font-size="19" fill="{t["muted"]}">{note}</text>
-{study(t, 635, 161, r=104, side=166, k=1.62)}
+{study(t, 642, 159)}
 <text x="635" y="296" text-anchor="middle" font-family='{fam_mono}' font-weight="500" font-size="15" letter-spacing="1.5" fill="{t["muted"]}">STUDY 01</text>'''
-    return svg(w, h, body, "Adam Muhammad, Vincinian Engineering. Built wide. Runs deep. Barn owl in a blue drafting study.", f_disp + f_mono + OWL_CSS)
+    return svg(w, h, body, "Adam Muhammad, Vincinian Engineering. Built wide. Runs deep. Realistic barn owl in a blue drafting study.", f_disp + f_mono + OWL_CSS + STUDY_CSS)
 
 
 SECTIONS = [
