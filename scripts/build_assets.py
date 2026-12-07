@@ -185,36 +185,38 @@ def dimension(t, x0, x1, y, tick=14):
 
 
 STUDY_CSS = """
-.study-owl{transform-box:fill-box;transform-origin:50% 94%;animation:study-look 4.6s ease-in-out .25s 1 both}
-@keyframes study-look{0%,100%{transform:rotate(0)}42%,57%{transform:rotate(-3deg) translateX(1px)}}
-.study-scan{opacity:0;animation:study-scan 4.6s cubic-bezier(.25,.45,.6,.9) .25s 1 both}
-@keyframes study-scan{
-  0%{transform:translateY(0);opacity:0}
-  18%{opacity:.72}
-  78%{opacity:.58}
-  100%{transform:translateY(186px);opacity:0}
+.study-wing {
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation: wing-unfold 3.8s cubic-bezier(.27,.5,.45,1) .35s 1 both;
 }
-@media(prefers-reduced-motion:reduce){.study-owl,.study-scan{animation:none!important}.study-scan{opacity:0}}
+@keyframes wing-unfold {
+  0%, 12%, 100% { opacity: 0; transform: rotate(-32deg) scale(.08,.72); }
+  29% { opacity: .9; }
+  49%, 61% { opacity: 1; transform: rotate(2deg) scale(1); }
+  86% { opacity: .85; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .study-wing { animation: none !important; opacity: 0; }
+}
 """
 
 
 def study(t, cx, cy, r=108, side=170):
     """Render the ink study from its source asset; preserve the static image."""
     art = base64.b64encode((ASSETS / "owl-study.png").read_bytes()).decode()
+    wing = base64.b64encode((ASSETS / "owl-wing.png").read_bytes()).decode()
     c = rgba(t["ink"], .43)
     c2 = rgba(t["ink"], .24)
     sq_x, sq_y = cx - side / 2, cy - side / 2
     tone = "filter:url(#night-ink);mix-blend-mode:screen" if t["paper"] == SHEETS["dark"]["paper"] else "mix-blend-mode:multiply"
-    scan_ink = "#91d2f6" if t["paper"] == SHEETS["dark"]["paper"] else "#356eaa"
     return f'''<defs>
-  <clipPath id="study-circle"><circle cx="{cx}" cy="{cy}" r="{r}"/></clipPath>
   <filter id="night-ink" color-interpolation-filters="sRGB">
     <feColorMatrix type="matrix" values="-.82 0 0 0 .82  -.85 0 0 0 .88  -.87 0 0 0 .97  0 0 0 1 0"/>
+    <feComposite in2="SourceAlpha" operator="in"/>
   </filter>
-  <linearGradient id="scan-wash" x2="0" y2="1">
-    <stop offset="0" stop-color="{scan_ink}" stop-opacity="0"/>
-    <stop offset="1" stop-color="{scan_ink}" stop-opacity=".25"/>
-  </linearGradient>
+  <image id="wing-ink" xmlns:xlink="http://www.w3.org/1999/xlink" x="-112" y="-34" width="114" height="83" preserveAspectRatio="xMaxYMid meet" xlink:href="data:image/png;base64,{wing}"/>
 </defs>
 <g fill="none" stroke-width="1">
   <circle cx="{cx}" cy="{cy}" r="{r}" stroke="{c}"/>
@@ -222,14 +224,14 @@ def study(t, cx, cy, r=108, side=170):
   <path d="M{cx} {cy-r-8}v{2*r+16} M{cx-r-8} {cy}h{2*r+16}" stroke="{c2}"/>
   <path d="M{sq_x-9} {sq_y}h7 m-3 -3v6 M{sq_x+side+2} {sq_y}h7 m-3 -3v6 M{sq_x-9} {sq_y+side}h7 m-3 -3v6 M{sq_x+side+2} {sq_y+side}h7 m-3 -3v6" stroke="{c}"/>
 </g>
-<image class="study-owl" xmlns:xlink="http://www.w3.org/1999/xlink" x="{cx-93}" y="{cy-100}" width="186" height="200" preserveAspectRatio="xMidYMid meet" style="{tone}" xlink:href="data:image/png;base64,{art}"/>
-<g clip-path="url(#study-circle)">
-  <g class="study-scan" opacity="0">
-    <rect x="{cx-r}" y="{cy-r+1}" width="{2*r}" height="20" fill="url(#scan-wash)"/>
-    <path d="M{cx-r} {cy-r+21}h{2*r}" stroke="{scan_ink}" stroke-width="1.1"/>
-    <circle cx="{cx}" cy="{cy-r+21}" r="2.5" fill="{scan_ink}"/>
-  </g>
-</g>'''
+<g transform="translate({cx-14},{cy-18})" style="{tone}">
+  <g class="study-wing" opacity="0"><use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#wing-ink"/></g>
+</g>
+<g transform="translate({cx+19},{cy-17}) scale(-.88 .93)" style="{tone}">
+  <g class="study-wing" opacity="0"><use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#wing-ink"/></g>
+</g>
+<image xmlns:xlink="http://www.w3.org/1999/xlink" x="{cx-93}" y="{cy-100}" width="186" height="200" preserveAspectRatio="xMidYMid meet" style="{tone}" xlink:href="data:image/png;base64,{art}"/>
+'''
 
 
 # ---------------------------------------------------------------- assets
@@ -252,7 +254,7 @@ def banner(t, F):
 <text x="44" y="280" font-family='{fam_mono}' font-weight="500" font-size="19" fill="{t["muted"]}">{note}</text>
 {study(t, 642, 159)}
 <text x="635" y="296" text-anchor="middle" font-family='{fam_mono}' font-weight="500" font-size="15" letter-spacing="1.5" fill="{t["muted"]}">STUDY 01</text>'''
-    return svg(w, h, body, "Adam Muhammad, Vincinian Engineering. Built wide. Runs deep. Realistic barn owl in a blue drafting study.", f_disp + f_mono + OWL_CSS + STUDY_CSS)
+    return svg(w, h, body, "Adam Muhammad, Vincinian Engineering. Built wide. Runs deep. Realistic barn owl briefly opens its wings in a blue drafting study.", f_disp + f_mono + STUDY_CSS)
 
 
 SECTIONS = [
